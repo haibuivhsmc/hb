@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HB</title>
+<meta name="apple-mobile-web-app-title" content="HB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#c62828">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  html,body{margin:0;height:100%;background:#c62828}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f2f4f7}
+</style>
+</head>
+<body>
+<!-- Vỏ app "HB" (Kho căn thuê Hải Bùi): chỉ có icon + khung mở app Apps Script. Mã xem căn (?k=…) chỉ nằm trên link chị gửi, không nằm trong file này. -->
+<iframe id="app" title="HB" allow="clipboard-write; web-share"></iframe>
+<script>
+  var APP = 'https://script.google.com/macros/s/AKfycbxt1WhaseLjbn_haMLWLnjXyiMyDTOaBvquIXj1Uzygp9JAaGtjR46YzKkWZLYpb5qu/exec';
+  // giữ mã trên link (?k=…) – lần sau mở từ icon vẫn nhớ; app nhúng không tự lưu được trên iPhone
+  var q = location.search || '', h = (location.hash || '').replace(/^#/, '');
+  if (!q && h) q = '?' + h;
+  try { if (q) localStorage.setItem('hb_q', q); else q = localStorage.getItem('hb_q') || ''; } catch (e) {}
+  document.getElementById('app').src = APP + q;
+</script>
+</body>
+</html>
