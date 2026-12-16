@@ -1,0 +1,11 @@
+{
+  "name": "HB – Kho căn thuê Hải Bùi",
+  "short_name": "HB",
+  "display": "standalone",
+  "background_color": "#c62828",
+  "theme_color": "#c62828",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
