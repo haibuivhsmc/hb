@@ -1,7 +1,6 @@
 {
   "name": "HB CN – Quỹ chuyển nhượng Hải Bùi",
   "short_name": "HB CN",
-  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#1E8A4C",
