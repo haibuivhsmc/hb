@@ -30,6 +30,8 @@
   var q = location.search || '', h = (location.hash || '').replace(/^#/, '');
   if (!q && h) q = '?' + h;
   try { if (q) localStorage.setItem('hbcn_q', q); else q = localStorage.getItem('hbcn_q') || ''; } catch (e) {}
+  // giữ mã trên thanh địa chỉ → "Thêm vào MH chính" (iPhone không dùng chung bộ nhớ với Safari) vẫn lưu đúng link có mã
+  try { if (q && !location.search) history.replaceState(null, '', location.pathname + q); } catch (e) {}
   var k = (q.match(/[?&]k=([^&]*)/) || [])[1];
   var f = document.getElementById('app'), c = document.getElementById('cho');
   function an() { c.style.opacity = 0; setTimeout(function () { c.style.display = 'none' }, 450) }
