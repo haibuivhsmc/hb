@@ -12,13 +12,19 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <style>
-  html,body{margin:0;height:100%;background:#c62828}
+  html,body{margin:0;height:100%;background:#c62828;font-family:-apple-system,system-ui,sans-serif}
   iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f2f4f7}
+  #cho{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:#c62828;z-index:2;gap:14px}
+  #cho b{font-size:56px;letter-spacing:2px}
+  #cho button{display:none;font-size:17px;padding:12px 26px;border:0;border-radius:24px;background:#fff;color:#c62828;font-weight:700}
 </style>
 </head>
 <body>
 <!-- Vỏ app "HB" (Kho căn thuê Hải Bùi): chỉ có icon + khung mở app Apps Script. Mã xem căn (?k=…) chỉ nằm trên link chị gửi, không nằm trong file này. -->
+<div id="cho"><b>HB</b><span id="tt">Đang mở app…</span><button id="lai" onclick="mo()">🔄 Mở lại</button></div>
 <iframe id="app" title="HB" allow="clipboard-write; web-share"></iframe>
 <script>
   var APP = 'https://script.google.com/macros/s/AKfycbxt1WhaseLjbn_haMLWLnjXyiMyDTOaBvquIXj1Uzygp9JAaGtjR46YzKkWZLYpb5qu/exec';
@@ -26,7 +32,22 @@
   var q = location.search || '', h = (location.hash || '').replace(/^#/, '');
   if (!q && h) q = '?' + h;
   try { if (q) localStorage.setItem('hb_q', q); else q = localStorage.getItem('hb_q') || ''; } catch (e) {}
-  document.getElementById('app').src = APP + q;
+  var f = document.getElementById('app'), cho = document.getElementById('cho'), lan = 0, hen;
+  f.onload = function () { if (!f.src) return; clearTimeout(hen); cho.style.display = 'none'; };
+  // mở app; nếu sau 9 giây chưa lên thì tự mở lại (tối đa 2 lần), sau đó hiện nút Mở lại
+  function mo() {
+    lan++; clearTimeout(hen);
+    document.getElementById('lai').style.display = 'none';
+    document.getElementById('tt').textContent = lan > 1 ? 'Đang mở lại app…' : 'Đang mở app…';
+    cho.style.display = 'flex';
+    f.src = APP + q + (q ? '&' : '?') + 't=' + Date.now();
+    hen = setTimeout(function () {
+      if (lan < 3) return mo();
+      document.getElementById('tt').textContent = 'Mạng chậm, chị bấm mở lại giúp em';
+      document.getElementById('lai').style.display = 'block';
+    }, 9000);
+  }
+  mo();
 </script>
 </body>
 </html>
