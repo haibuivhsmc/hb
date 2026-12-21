@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HB Link</title>
+<meta name="apple-mobile-web-app-title" content="HB Link">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#D9691E">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  html,body{margin:0;height:100%;background:#D9691E}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f2f4f7}
+  #cho{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#D9691E;color:#fff;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;transition:opacity .4s}
+  #cho img{width:150px;height:150px;border-radius:50%;border:4px solid #fff;object-fit:cover;box-shadow:0 6px 20px #0004}
+  #cho b{font-size:22px}#cho small{font-size:14px;opacity:.9}
+</style>
+</head>
+<body>
+<div id="cho"><img src="chan_dung.jpg" alt="Hải Bùi"><b>Link khách tìm căn</b><small>Hải Bùi · chữ + poster theo tầm tiền</small><small style="margin-top:8px">⏳ Đang tải…</small></div>
+<!-- Vỏ app "HB Link" (link khách tìm căn, chỉ chị Hải): mở ?app=link của Apps Script. Mã quản lý (?k=…) chỉ nằm trên link chị giữ, không nằm trong file này. -->
+<iframe id="app" title="HB Link" allow="clipboard-write; web-share"></iframe>
+<script>
+  var APP = 'https://script.google.com/macros/s/AKfycbxt1WhaseLjbn_haMLWLnjXyiMyDTOaBvquIXj1Uzygp9JAaGtjR46YzKkWZLYpb5qu/exec';
+  var q = location.search || '', h = (location.hash || '').replace(/^#/, '');
+  if (!q && h) q = '?' + h;
+  try { if (q) localStorage.setItem('hblink_q', q); else q = localStorage.getItem('hblink_q') || ''; } catch (e) {}
+  try { if (q && !location.search) history.replaceState(null, '', location.pathname + q); } catch (e) {}
+  var k = (q.match(/[?&]k=([^&]*)/) || [])[1];
+  var f = document.getElementById('app'), c = document.getElementById('cho');
+  function an() { c.style.opacity = 0; setTimeout(function () { c.style.display = 'none' }, 450) }
+  f.onload = function () { setTimeout(an, 1200) };
+  setTimeout(an, 12000);
+  f.src = APP + '?app=link' + (k ? '&k=' + k : '');
+</script>
+</body>
+</html>
