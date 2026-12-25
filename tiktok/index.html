@@ -41,6 +41,8 @@ h2{font-size:14px;margin:12px 2px 5px;color:var(--t)}
 .tab{display:flex;gap:5px;flex:none}.tab .nut{flex:1;padding:8px 4px}
 #chu{flex:none;height:27vh;min-height:150px;width:100%;border:1px solid #cdb6dc;border-radius:11px;padding:8px 9px;font-size:14px;line-height:1.36;resize:none;color:inherit}
 .loi{display:flex;gap:8px;align-items:center;background:var(--nhat);border-radius:10px;padding:4px 8px;font-size:14px;line-height:1.3}.loi .g{flex:1}.loi .nut{padding:8px 9px;font-size:13px}.loi small{display:block;color:var(--t);font-weight:700}
+#hook{flex:none;background:#fff7e0;border:2px solid #f2b705;border-radius:12px;padding:9px 10px;text-align:center;white-space:pre-line;font-size:19px;font-weight:800;line-height:1.3;color:#18265C}#hook b{display:block;color:#D8112E}
+#hk{flex:1;min-width:0;width:100%;border:1px solid #cdb6dc;border-radius:11px;padding:10px 6px;font-size:16px;font-weight:700;background:#fff;color:#4a2163}
 .cach{font-size:14px;line-height:1.5;margin:0;padding-left:20px}
 #to{position:fixed;inset:0;background:#1d1024f2;z-index:20;display:none;align-items:center;justify-content:center}#to img{max-width:100%;max-height:100%}#to button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px}
 #nick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -163,10 +165,19 @@ function veTab() {
   $('tab').innerHTML = t.map(function (x) { return '<button class="nut' + (TAB === x[0] ? ' x' : '') + '" onclick="chonTab(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('');
   document.querySelector('.bang').style.display = $('media').style.display = TAB === 'loi' ? 'none' : ''; // nhường chỗ cho đủ 8 câu trên 1 màn hình
   var h = '', n = M.d.mau.length;
-  if (TAB === 'chu') h = '<textarea id="chu" aria-label="Chữ đăng kèm"></textarea><div class="hang">' + (n > 1 ? '<button class="nut g" onclick="doi()">🔄 Đổi mẫu ' + (soMau() + 1) + '/' + n + '</button>' : '') + '<button class="nut x g" onclick="chep(this,$(\'chu\').value,$(\'chu\'))">📋 Chép chữ</button></div>' + (M.d.nhac ? '<div class="mo">🎵 Nhạc: ' + esc(M.d.nhac) + '</div>' : '');
+  if (TAB === 'chu') h = veHook() + '<textarea id="chu" aria-label="Chữ đăng kèm"></textarea><div class="hang">' + (n > 1 ? '<button class="nut g" onclick="doi()">🔄 Đổi mẫu ' + (soMau() + 1) + '/' + n + '</button>' : '') + '<button class="nut x g" onclick="chep(this,$(\'chu\').value,$(\'chu\'))">📋 Chép chữ</button></div>' + (M.d.nhac ? '<div class="mo">🎵 Nhạc: ' + esc(M.d.nhac) + '</div>' : '');
   if (TAB === 'loi') h = '<div class="mo">Trong TikTok: chạm Văn bản, dán câu, chọn Chuyển văn bản thành giọng nói. Đặt câu đúng mốc giây.</div>' + M.d.loi.map(function (x, i) { return '<div class="loi"><div class="g"><small>' + esc(x.s) + '</small>' + esc(x.t) + '</div><button class="nut x" onclick="chep(this,M.d.loi[' + i + '].t)">📋</button></div>'; }).join('');
   if (TAB === 'cach') h = '<ol class="cach">' + (M.kieu === 'video' ? ['Bấm “Lưu video” rồi chọn Lưu video vào máy.', 'Mở TikTok, chuyển sang nick @' + NICK[nickCua(M)].tk + ', bấm dấu +, chọn video vừa lưu.', (M.d.loi || []).length ? 'Thêm giọng đọc: sang mục Lời đọc, chép từng câu.' : '', 'Thêm nhạc nhẹ, để âm lượng nhỏ.'] : ['Bấm “Lưu ảnh” rồi chọn Lưu hình ảnh.', 'Mở TikTok, chuyển sang nick @' + NICK[nickCua(M)].tk + ', bấm dấu +, chọn đủ ảnh theo thứ tự.', 'Chọn nhạc nhẹ.']).concat(['Dán chữ, gắn vị trí Hà Nội, để chế độ Mọi người.', 'Đăng xong quay lại đây bấm “Chưa đăng” cho thành “Đã đăng”.']).filter(Boolean).map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
-  $('nd').innerHTML = h; if (TAB === 'chu') $('chu').value = M.d.mau[soMau()];
+  $('nd').innerHTML = h; if (TAB === 'chu') $('chu').value = chuDang();
+}
+/* ---- câu hook (chị nhờ 26/12/2026): 50–60 câu mỗi căn, đổi hook thì đoạn đầu của chữ đăng đổi theo ---- */
+function dsHook() { return M.d.hook || []; }
+function soHook() { return (V[M.id + '#h'] || 0) % dsHook().length; }
+function chonHook(i) { var n = dsHook().length; V[M.id + '#h'] = (+i + n) % n; try { localStorage.setItem('hbtt_v', JSON.stringify(V)); } catch (e) {} veTab(); }
+function chuDang() { var s = M.d.mau[soMau()], i = s.indexOf('\n\n'); return dsHook().length && i > 0 ? dsHook()[soHook()] + s.slice(i) : s; }
+function veHook() {
+  var a = dsHook(), i; if (!a.length) return ''; i = soHook(); var s = a[i].split('\n');
+  return '<div id="hook">' + esc(s[0]) + (s[1] ? '<b>' + esc(s[1]) + '</b>' : '') + '</div><div class="hang"><button class="nut" onclick="chonHook(' + (i - 1) + ')" aria-label="Hook trước">‹</button><select id="hk" aria-label="Chọn câu hook" onchange="chonHook(this.value)">' + a.map(function (x, k) { return '<option value="' + k + '"' + (k === i ? ' selected' : '') + '>' + (k + 1) + '/' + a.length + ' ' + esc(x.split('\n')[0]) + '</option>'; }).join('') + '</select><button class="nut" onclick="chonHook(' + (i + 1) + ')" aria-label="Hook sau">›</button><button class="nut h" onclick="chep(this,dsHook()[' + i + '],1)">📋 Hook</button></div>';
 }
 function doi() { V[M.id] = soMau() + 1; try { localStorage.setItem('hbtt_v', JSON.stringify(V)); } catch (e) {} veTab(); }
 function chep(nut, s, o) {
