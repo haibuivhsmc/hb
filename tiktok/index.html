@@ -14,6 +14,8 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.json">
 <!-- HB TikTok: bài làm sẵn, chị Hải tự đăng. Trang này KHÔNG chứa nội dung bài hay mã; mã nằm trên link chị giữ (?k=…). Dữ liệu: Apps Script TIKTOK.gs -->
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="dong_dau.js?v=1"></script>
 <style>
 :root{--t:#7B3FA0;--nhat:#F5ECFA;--hong:#D6336C;--xanh:#1E8A4C;--xam:#6b6472;--vien:#e6d9ee}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--nhat);color:#24172c;font-size:15px}
@@ -46,6 +48,7 @@ h2{font-size:14px;margin:12px 2px 5px;color:var(--t)}
 .nk b{display:block;font-size:13px;color:var(--m)}.nk span{display:block;font-size:11.5px;color:var(--xam);overflow-wrap:anywhere;margin-top:2px}.nk i{display:inline-block;font-style:normal;font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;margin-top:4px;background:#fde4ed;color:#a01c4d}.nk i.da{background:#dcf3e4;color:#14683a}
 .nk.x{border-color:var(--m);background:var(--m)}.nk.x b,.nk.x span{color:#fff}
 #gt{display:flex;gap:8px;align-items:center;background:#fff;border-left:5px solid var(--m);border-radius:10px;padding:8px 10px;margin:8px 0 2px;font-size:13.5px;line-height:1.35}#gt div{flex:1;min-width:0}#gt b{color:var(--m)}
+#da{width:100%;border:2px solid #B45309;border-radius:11px;padding:10px;font-size:16px;font-weight:700;background:#fff;color:#7a3a06}
 .bang{flex:none;border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.35;color:#fff;background:var(--m)}
 </style>
 </head>
@@ -80,7 +83,7 @@ function ngay(s) { var m = s.split('-'); return m[2] + '/' + m[1]; }
 function tai() {
   if (!K) { $('tt').style.display = ''; $('tt').textContent = 'Chị mở app bằng link em gửi (link có mã) nhé.'; return; }
   $('sub').textContent = 'Đang tải…';
-  lay('tt=1').then(function (r) { D = r; try { localStorage.setItem('hbtt_d', JSON.stringify(r)); } catch (e) {} ve(); })
+  lay('tt=1').then(function (r) { D = r; KHO = {}; try { localStorage.setItem('hbtt_d', JSON.stringify(r)); } catch (e) {} ve(); })
     .catch(function (e) { $('sub').textContent = D ? 'Mạng yếu, đang xem bản đã lưu' : 'Chưa tải được'; if (!D) { $('tt').style.display = ''; $('tt').textContent = 'Lỗi: ' + e.message + '. Chị bấm 🔄 thử lại.'; } });
 }
 function kieu(b) { return b.kieu === 'video' ? '🎬' : b.kieu === 'anh' ? '🖼️' : '💬'; }
@@ -102,9 +105,45 @@ function ve() {
   var cu = a.filter(function (b) { return b.ngay < N && !b.dang && b.kieu !== 'tuongtac' && (!b.d.han || b.d.han >= N); }), con = nay.filter(function (b) { return !b.dang; }).length;
   $('sub').textContent = 'Hôm nay ' + ngay(N) + ' · ' + X.hang.toLowerCase() + ' ' + (nay.length ? con ? 'còn ' + con + ' việc' : 'xong hết rồi 🎉' : 'chưa có bài');
   $('ds').innerHTML = '<h2>HÔM NAY</h2>' + (nay.map(the).join('') || '<div class="the mo">Hôm nay chưa có bài mới.</div>')
-    + (cu.length ? '<h2>CÒN DÙNG ĐƯỢC</h2>' + cu.map(the).join('') : '') + (sau.length ? '<h2>SẮP TỚI</h2>' + sau.map(function (b) { return the(b).replace('<span class="mo">', '<span class="mo">' + ngay(b.ngay) + ' · '); }).join('') : '');
+    + (cu.length ? '<h2>CÒN DÙNG ĐƯỢC</h2>' + cu.map(the).join('') : '') + (NK === 'cdt' ? veKho() : '') + (sau.length ? '<h2>SẮP TỚI</h2>' + sau.map(function (b) { return the(b).replace('<span class="mo">', '<span class="mo">' + ngay(b.ngay) + ' · '); }).join('') : '');
 }
-function bai(id) { return D.bai.filter(function (b) { return b.id === id; })[0]; }
+/* ---- KHO BÀI CHỦ ĐẦU TƯ (chị nhờ 25/12/2026): lấy thẳng mẫu bài của app HB CĐT, chọn dự án rồi đăng TikTok nick Bùi Thị Hải ---- */
+var DAK = '', TRK = 0, KHO = {}, ANHK = {}; try { DAK = localStorage.getItem('hbtt_da') || ''; } catch (e) {}
+function daCdt(ma) { return D.cdt.duAn.filter(function (x) { return x.ma === ma; })[0] || { ten: ma, mau: '#7a3a06' }; }
+function khoDs(da) { return D.cdt.bai.filter(function (b) { return b.da === da && (!b.han || b.han >= D.homNay); }).map(khoBai).sort(function (a, b) { return (a.dang ? 1 : 0) - (b.dang ? 1 : 0) || (a.dot < b.dot ? 1 : a.dot > b.dot ? -1 : a.id < b.id ? 1 : -1); }); }
+function khoBai(m) {
+  if (KHO[m.id]) return KHO[m.id];
+  var FL = '💜 Follow để cập nhật dự án mới mỗi ngày', g = m.chu.split('\n=====\n').pop(), tags = [], co = {};
+  (g.match(/#[^\s#]+/g) || []).concat(['#BatDongSan', '#BatDongSanHaNoi', '#MuaNhaHaNoi', '#DuAnMoi', '#HaiBui']).forEach(function (h) { var x = h.toLowerCase(); if (!co[x] && tags.length < 7) { co[x] = 1; tags.push(h); } });
+  // TikTok không ghi số điện thoại, link Zalo trong chữ (dễ bị bóp tương tác), thay bằng câu Follow
+  var than = g.split('\n').filter(function (s) { return !/0\d{2,3}[ .]?\d{3}[ .]?\d{3}|zalo\.me|^\s*#/i.test(s); }).join('\n').replace(/\n{3,}/g, '\n\n').trim(), tieu = m.tieu.replace(/^Mẫu Zalo \d+:\s*/, '');
+  var mau = [than + '\n\n' + FL + '\n\n' + tags.join(' ')];
+  if (m.y.length) mau.push(tieu + '\n\n' + m.y.map(function (s) { return '✅ ' + s; }).join('\n') + '\n\nAnh chị nhắn em để được tư vấn chi tiết.\n' + FL + '\n\n' + tags.join(' '));
+  var san = String(m.anh[0] || '').indexOf('r:') === 0;
+  return KHO[m.id] = { id: 'K_' + m.id, goc: m.id, kho: 1, da: m.da, dot: m.dot, kieu: 'anh', gio: '', dang: m.dang.tt || '', san: san, anh: m.anh, d: { nick: 'cdt', tieu: tieu, y: m.y, mau: mau, file: m.anh.concat(san ? [] : ['bia']), ghi: m.han ? 'đăng trước hết ' + ngay(m.han) : '', nhac: 'nhạc nhẹ đang thịnh hành' } };
+}
+function chonDA(x) { DAK = x; TRK = 0; try { localStorage.setItem('hbtt_da', x); } catch (e) {} ve(); }
+function trangK(n) { TRK += n; ve(); }
+function veKho() {
+  if (!D.cdt || !D.cdt.duAn.length) return '';
+  if (!D.cdt.duAn.some(function (x) { return x.ma === DAK; })) DAK = D.cdt.duAn[0].ma;
+  var a = khoDs(DAK), n = 5, t = Math.max(1, Math.ceil(a.length / n)); TRK = Math.max(0, Math.min(TRK, t - 1));
+  return '<h2>CHỌN BÀI THEO DỰ ÁN · từ app Chủ đầu tư</h2><select id="da" aria-label="Chọn dự án" onchange="chonDA(this.value)">' + D.cdt.duAn.map(function (x) { return '<option value="' + esc(x.ma) + '"' + (x.ma === DAK ? ' selected' : '') + '>🏗️ ' + esc(x.ten) + ' · ' + khoDs(x.ma).filter(function (b) { return !b.dang; }).length + ' bài chưa đăng</option>'; }).join('') + '</select>'
+    + (a.slice(TRK * n, TRK * n + n).map(the).join('') || '<div class="the mo">Dự án này chưa có bài còn hạn.</div>')
+    + (t > 1 ? '<div class="hang"><button class="nut g" onclick="trangK(-1)"' + (TRK ? '' : ' disabled') + '>‹ Trước</button><span class="mo">' + (TRK + 1) + '/' + t + '</span><button class="nut g" onclick="trangK(1)"' + (TRK < t - 1 ? '' : ' disabled') + '>Sau ›</button></div>' : '');
+}
+function thanhFile(u, ten) { var s = u.split(','), t = (s[0].match(/data:([^;]+)/) || [])[1] || 'image/jpeg', b = atob(s[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); var x = new File([a], ten + (t === 'image/png' ? '.png' : '.jpg'), { type: t }); return { file: x, url: URL.createObjectURL(x) }; }
+function layAnhK(id) { if (!ANHK[id]) ANHK[id] = lay('ttfile=cdt&ttanh=' + encodeURIComponent(id)).then(function (r) { return r.url; }).catch(function (e) { delete ANHK[id]; throw e; }); return ANHK[id]; }
+/* ảnh đóng dấu y như app Chủ đầu tư (dong_dau.js): bìa chữ + ảnh có thẻ liên hệ; ảnh poster làm sẵn thì chỉ in chìm */
+function taiKho(b) {
+  if (b.xong) return Promise.resolve(b.xong);
+  return Promise.all(b.anh.map(layAnhK)).then(function (goc) {
+    var viec = goc.map(function (s, i) { return b.san ? (DACHIM.indexOf(b.anh[i]) >= 0 ? s : chiChim(s)) : dongDau(s); });
+    if (!b.san) viec.unshift(Promise.all([goc[0] ? anhTu(goc[0]) : null, layQR(), layAV(), document.fonts.load('800 60px "Be Vietnam Pro"').catch(function () {})]).then(function (r) { return veBia({ da: b.da, tieu: b.d.tieu, y: b.d.y }, r[0], r[1], r[2]); }));
+    return Promise.all(viec);
+  }).then(function (r) { return b.xong = r.map(function (u, i) { return thanhFile(u, b.goc + '_' + (i + 1)); }); });
+}
+function bai(id) { if (/^K_/.test(id)) return KHO[id.slice(2)]; return D.bai.filter(function (b) { return b.id === id; })[0]; }
 function mo(id) {
   M = bai(id); if (!M) return; TAB = 'chu'; $('tieu').textContent = M.d.tieu; $('hop').className = 'mo1';
   try { history.pushState({ hop: 1 }, ''); } catch (e) {}
@@ -124,7 +163,7 @@ function veTab() {
   $('tab').innerHTML = t.map(function (x) { return '<button class="nut' + (TAB === x[0] ? ' x' : '') + '" onclick="chonTab(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('');
   document.querySelector('.bang').style.display = $('media').style.display = TAB === 'loi' ? 'none' : ''; // nhường chỗ cho đủ 8 câu trên 1 màn hình
   var h = '', n = M.d.mau.length;
-  if (TAB === 'chu') h = '<textarea id="chu" aria-label="Chữ đăng kèm"></textarea><div class="hang"><button class="nut g" onclick="doi()">🔄 Đổi mẫu ' + (soMau() + 1) + '/' + n + '</button><button class="nut x g" onclick="chep(this,$(\'chu\').value,$(\'chu\'))">📋 Chép chữ</button></div>' + (M.d.nhac ? '<div class="mo">🎵 Nhạc: ' + esc(M.d.nhac) + '</div>' : '');
+  if (TAB === 'chu') h = '<textarea id="chu" aria-label="Chữ đăng kèm"></textarea><div class="hang">' + (n > 1 ? '<button class="nut g" onclick="doi()">🔄 Đổi mẫu ' + (soMau() + 1) + '/' + n + '</button>' : '') + '<button class="nut x g" onclick="chep(this,$(\'chu\').value,$(\'chu\'))">📋 Chép chữ</button></div>' + (M.d.nhac ? '<div class="mo">🎵 Nhạc: ' + esc(M.d.nhac) + '</div>' : '');
   if (TAB === 'loi') h = '<div class="mo">Trong TikTok: chạm Văn bản, dán câu, chọn Chuyển văn bản thành giọng nói. Đặt câu đúng mốc giây.</div>' + M.d.loi.map(function (x, i) { return '<div class="loi"><div class="g"><small>' + esc(x.s) + '</small>' + esc(x.t) + '</div><button class="nut x" onclick="chep(this,M.d.loi[' + i + '].t)">📋</button></div>'; }).join('');
   if (TAB === 'cach') h = '<ol class="cach">' + (M.kieu === 'video' ? ['Bấm “Lưu video” rồi chọn Lưu video vào máy.', 'Mở TikTok, chuyển sang nick @' + NICK[nickCua(M)].tk + ', bấm dấu +, chọn video vừa lưu.', (M.d.loi || []).length ? 'Thêm giọng đọc: sang mục Lời đọc, chép từng câu.' : '', 'Thêm nhạc nhẹ, để âm lượng nhỏ.'] : ['Bấm “Lưu ảnh” rồi chọn Lưu hình ảnh.', 'Mở TikTok, chuyển sang nick @' + NICK[nickCua(M)].tk + ', bấm dấu +, chọn đủ ảnh theo thứ tự.', 'Chọn nhạc nhẹ.']).concat(['Dán chữ, gắn vị trí Hà Nội, để chế độ Mọi người.', 'Đăng xong quay lại đây bấm “Chưa đăng” cho thành “Đã đăng”.']).filter(Boolean).map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
   $('nd').innerHTML = h; if (TAB === 'chu') $('chu').value = M.d.mau[soMau()];
@@ -147,7 +186,7 @@ function layFile(f) {
 function taiFile(b) {
   var fs = b.d.file || [], h = $('media'); b.sanSang = null;
   h.innerHTML = '<div class="cho">⏳ Đang tải ' + (b.kieu === 'video' ? 'video, khoảng 10–20 giây…' : fs.length + ' ảnh…') + '</div>';
-  Promise.all(fs.map(layFile)).then(function (r) {
+  (b.kho ? taiKho(b) : Promise.all(fs.map(layFile))).then(function (r) {
     if (M !== b) return; b.sanSang = r;
     h.innerHTML = r.map(function (x) { return b.kieu === 'video' ? '<video controls playsinline preload="metadata" src="' + x.url + '"></video>' : '<img alt="Ảnh bài đăng" src="' + x.url + '" onclick="xem(this)">'; }).join(''); veChan();
   }).catch(function (e) { if (M === b) h.innerHTML = '<div class="cho"><button class="nut" onclick="taiFile(M)">Chưa tải được, bấm để thử lại</button></div>'; });
@@ -172,7 +211,7 @@ function veChan() {
 }
 function danh() {
   var b = M, on = !b.dang; $('bD').disabled = true; $('bD').textContent = 'Đang lưu…';
-  fetch(APP, { method: 'POST', body: JSON.stringify({ tt: 'danh', k: K, id: b.id, on: on }) }).then(doc).then(function (r) { b.dang = r.dang; var x = bai(b.id); if (x) x.dang = r.dang; }).catch(function (e) { alert('Chưa lưu được: ' + e.message); }).then(function () { if (M === b) veChan(); else if (!M) ve(); });
+  fetch(APP, { method: 'POST', body: JSON.stringify({ tt: b.kho ? 'danhcdt' : 'danh', k: K, id: b.kho ? b.goc : b.id, on: on }) }).then(doc).then(function (r) { b.dang = r.dang; var x = bai(b.id); if (x) x.dang = r.dang; if (b.kho) D.cdt.bai.forEach(function (m) { if (m.id === b.goc) { if (r.dang) m.dang.tt = r.dang; else delete m.dang.tt; } }); }).catch(function (e) { alert('Chưa lưu được: ' + e.message); }).then(function () { if (M === b) veChan(); else if (!M) ve(); });
 }
 try { D = JSON.parse(localStorage.getItem('hbtt_d') || 'null'); if (D) { if (K) ve(); else D = null; } } catch (e) { D = null; }
 tai();
