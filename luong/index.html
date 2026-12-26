@@ -31,6 +31,16 @@ label{display:block;font-weight:600;font-size:14.5px;margin:9px 0 4px}.o input{w
 .nhac{background:#fff3d6;border:1px solid #f0c95a;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}
 .chon{display:flex;gap:8px;flex-wrap:wrap}.chon button{flex:1;border:2px solid #dcbcb0;background:#fff;border-radius:12px;padding:11px 8px;font-weight:700}.chon button.x{background:var(--cam);border-color:var(--cam);color:#fff}.o textarea{width:100%;border:1.5px solid #dcbcb0;border-radius:11px;padding:11px;font:inherit;font-size:16px}summary{font-size:17px;font-weight:700;color:var(--d);cursor:pointer}.o select{width:100%;border:1.5px solid #dcbcb0;border-radius:11px;padding:11px;font-size:17px;background:#fff;color:inherit}.hang{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}.hang .nut{flex:1}
 .can{border-top:1px solid var(--vien);padding:12px 0}.can.mo1{background:#fff8f4;margin:0 -13px;padding:12px 13px}.can .hd{display:flex;gap:10px;margin-bottom:8px;font-size:15px}.can .g{flex:1;min-width:0;overflow-wrap:anywhere}.gia{color:var(--d)}.goi{flex:none;max-width:46%;align-self:flex-start;background:#e3f5e9;color:#14683a;border-radius:11px;padding:8px 10px;font-weight:700;text-decoration:none;text-align:center;overflow-wrap:anywhere}.goi small{display:block;font-weight:400}.doi{display:grid;grid-template-columns:62px 1fr 14px 1.35fr;gap:7px;align-items:center;margin-top:7px;font-size:14.5px}.doi i{font-style:normal;color:var(--cam);font-weight:700}.doi input,.doi select{padding:9px 7px;font-size:16px}#tb{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:596px;margin:0 auto;background:#2e1a16;color:#fff;border-radius:12px;padding:13px;text-align:center;font-weight:600;display:none;z-index:9}
+/* gọn để 1 màn hình xem được nhiều căn (chị Hải dặn 26/12) */
+header{padding:calc(6px + env(safe-area-inset-top)) 12px 6px}header b{font-size:16px}header small{font-size:12.5px}header .nut{padding:6px 10px}
+main{padding:7px 8px calc(20px + env(safe-area-inset-bottom))}.o{padding:9px 10px;margin-bottom:8px;border-radius:12px}.o h2,summary{font-size:15.5px;margin:0 0 6px}details:not([open])>summary{margin:0}
+#thang{padding:0 0 6px;gap:5px}#thang button{padding:4px 10px;font-size:14px;border-width:1px}
+label{font-size:13px;margin:6px 0 2px}.o input,.o select,.o textarea{padding:7px 8px;font-size:16px;border-radius:9px}.hai,.ba{gap:7px}.ba{display:grid;grid-template-columns:1.25fr 1fr 1fr}.ba input{padding:7px 5px}
+.nut{padding:9px 12px;border-radius:10px}.bg{font-size:12.5px;padding:3px 0}.chon{gap:5px}.chon button{padding:7px 4px;font-size:14px;border-width:1px;border-radius:9px}.tien{font-size:25px}.ca{padding:6px 0;font-size:14.5px}
+#loc button{font-size:12.5px;padding:6px 2px;line-height:1.2}#loc{flex-wrap:nowrap;margin-top:6px}
+.can{padding:6px 0}.can.mo1{margin:0 -10px;padding:6px 10px}.d1{font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}.d2{font-size:12.5px;line-height:1.3;color:var(--xam);overflow-wrap:anywhere}.d2 b{color:#2e1a16}
+.n4{display:grid;grid-template-columns:1fr .8fr 1fr 1.15fr;gap:5px;margin-top:4px}.n4>*{border:1px solid #dcbcb0;background:#fff;border-radius:8px;padding:0 2px;height:34px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;white-space:nowrap}
+.n4 .g1{background:#e3f5e9;color:#14683a;border-color:#a9dcbb}.n4 .g4{background:#fff3d6;border-color:#f0c95a}.nho{font-size:13px;font-weight:700;color:var(--cam);padding:7px 0 1px}
 </style>
 </head>
 <body>
@@ -76,9 +86,9 @@ function tai() {
 }
 function nhan(r) { D = r; if (!T) T = D.homNay.slice(0, 7); ve(); }
 function gui(o, xong) {
-  if (BAN) return; BAN = true; khoa(); o.k = K;
-  fetch(APP, { method: 'POST', body: JSON.stringify(o) }).then(doc).then(function (r) { BAN = false; SUA = null; if (o.luong === 'can') C = { kq: '', doi: '' }; if (o.luong === 'can' || o.luong === 'lay') { D = r; if (o.kq === 'thue' && QUY) QUY = QUY.filter(function (x) { return x.id !== o.id; }); else if (o.doi) QUY = null; veCan(); veDsCan(); khoa(); } else nhan(r); tb(r.bao ? xong + '. ' + r.bao : xong); })
-    .catch(function (e) { BAN = false; khoa(); tb('Chưa lưu được: ' + e.message); });
+  if (BAN) return tb('Đang lưu, đợi chút nhé'); BAN = true; khoa(); o.k = K;
+  fetch(APP, { method: 'POST', body: JSON.stringify(o) }).then(doc).then(function (r) { BAN = false; if (o.luong !== 'can' && o.luong !== 'lay') SUA = null; if (o.luong === 'can') C = { kq: '', doi: '' }; if (o.luong === 'can' || o.luong === 'lay') { D = r; if (o.kq === 'thue' && QUY) QUY = QUY.filter(function (x) { return x.id !== o.id; }); else if (o.doi) QUY = null; veCan(); veDsCan(); khoa(); } else nhan(r); tb(r.bao ? xong + '. ' + r.bao : xong); })
+    .catch(function (e) { BAN = false; khoa(); if (o.kq === 'khong' && QUY) veQuy(); tb('Chưa lưu được: ' + e.message); });
 }
 function khoa() { document.querySelectorAll('main .nut').forEach(function (b) { b.disabled = BAN; }); }
 function ve() {
@@ -96,14 +106,15 @@ function veForm() {
   if (T > nay) { $('form').innerHTML = '<div class="nhac">' + tenT(T) + ' chưa bắt đầu.</div>'; return; }
   var mot = T + '-01', min = mot < D.tu ? D.tu : mot, max = T === nay ? D.homNay : new Date(Date.UTC(+T.slice(0, 4), +T.slice(5), 0)).toISOString().slice(0, 10);
   // ca đang mở (chưa có giờ kết thúc) của hôm nay thì mở sẵn để điền tiếp
+  var nayCa = D.ca.filter(function (c) { return c.ngay === D.homNay; }), gap = !SUA && T === nay && nayCa.length, dangMo = nayCa.filter(function (c) { return !c.den; })[0];
   if (!SUA) SUA = D.ca.filter(function (c) { return c.ngay === D.homNay && T === nay && !c.den && !c.khoa; })[0] || {};
-  $('form').innerHTML = '<section class="o"><h2>' + (SUA.id ? '✏️ Ca ngày ' + dm(SUA.ngay) : '➕ Ghi giờ làm') + '</h2>'
-    + '<label for="ngay">Ngày làm</label><input id="ngay" type="date" min="' + min + '" max="' + max + '" value="' + (SUA.ngay || max) + '">'
-    + '<div class="hai"><div><label for="tu">Giờ bắt đầu</label><input id="tu" autocomplete="off" placeholder="19h" value="' + esc(SUA.tu) + '"><button class="bg" data-b="tu">Lấy giờ bây giờ</button></div>'
+  $('form').innerHTML = '<section class="o"><details' + (gap ? '' : ' open') + '><summary>' + (gap ? (dangMo ? '⏱ Đang làm từ ' + dangMo.tu + ', bấm để ghi giờ nghỉ' : '✅ Hôm nay đã ghi giờ, bấm để ghi thêm') : SUA.id ? '✏️ Ca ngày ' + dm(SUA.ngay) : '➕ Ghi giờ làm') + '</summary>'
+    + '<div class="ba"><div><label for="ngay">Ngày làm</label><input id="ngay" type="date" min="' + min + '" max="' + max + '" value="' + (SUA.ngay || max) + '"></div>'
+    + '<div><label for="tu">Giờ bắt đầu</label><input id="tu" autocomplete="off" placeholder="19h" value="' + esc(SUA.tu) + '"><button class="bg" data-b="tu">Lấy giờ bây giờ</button></div>'
     + '<div><label for="den">Giờ kết thúc</label><input id="den" autocomplete="off" placeholder="20h30" value="' + esc(SUA.den) + '"><button class="bg" data-b="den">Lấy giờ bây giờ</button></div></div>'
     + '<div id="tinh"></div><label for="cuoc" style="margin-top:0">Gọi được bao nhiêu khách?</label><input id="cuoc" inputmode="numeric" maxlength="4" placeholder="Ví dụ: 20" value="' + esc(SUA.cuoc) + '"><label>Đã lưu khách vào Zalo cho chị Hải chưa?</label><div class="chon" id="zalo"><button data-z="roi">Đã lưu hết</button><button data-z="chua">Chưa lưu hết</button></div><label for="ghi">Ghi chú (không bắt buộc)</label><input id="ghi" maxlength="300" placeholder="Ví dụ: 5 số không nghe máy" value="' + esc(SUA.ghi) + '">'
     + '<div style="height:11px"></div><button class="nut x" id="luu">Lưu</button>'
-    + (SUA.id ? '<div class="hang"><button class="nut" id="moi">Ghi ca khác</button><button class="nut" id="xoa">Xoá ca này</button></div>' : '') + '</section>';
+    + (SUA.id ? '<div class="hang"><button class="nut" id="moi">Ghi ca khác</button><button class="nut" id="xoa">Xoá ca này</button></div>' : '') + '</details></section>';
   $('tu').oninput = $('den').oninput = tinh; $('luu').onclick = luu; tinh(); var Z = $('zalo').querySelectorAll('button'); ZL = SUA.zalo || ''; function vz() { Z.forEach(function (b) { b.className = b.dataset.z === ZL ? 'x' : ''; }); } Z.forEach(function (b) { b.onclick = function () { ZL = b.dataset.z; vz(); }; }); vz();
   document.querySelectorAll('.bg').forEach(function (b) { b.onclick = function () { var d = new Date(Date.now() + 7 * 36e5); $(b.dataset.b).value = d.toISOString().slice(11, 16); tinh(); }; });
   if (SUA.id) {
@@ -157,7 +168,7 @@ function chep() {
 // ----- căn đã gọi: nhập mã → tìm trên app quỹ thuê → còn / đã cho thuê -----
 function tenN(s) { return /full/i.test(s) ? 'Full đồ' : /nb|nguyên|thô|trống/i.test(s) ? 'Nguyên bản' : 'Đồ cơ bản'; }
 function tr(g) { return String(g / 1000).replace('.', ',') + ' triệu'; }
-var QUY = null, LOC = 'chua', TU = '', SL = 20;
+var QUY = null, LOC = '', TU = '', SL = 20;
 function gon(s) { return String(s || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, ''); }
 function veCan() {
   if (T !== D.homNay.slice(0, 7)) { $('can').innerHTML = $('them1').innerHTML = ''; return; }
@@ -172,21 +183,34 @@ function veCan() {
 }
 function post(o) { o.k = K; return fetch(APP, { method: 'POST', body: JSON.stringify(o) }).then(doc); }
 function daGoi() { var o = {}, kh = {}; D.can.forEach(function (r) { if (r.canId && r.kq !== 'Thêm mới' && !/^(LỖI|Đã lấy lại)/.test(r.app) && r.ngay.slice(0, 7) === T) { if (r.khoa) kh[r.canId] = 1; o[r.canId] = r; r.kh = kh[r.canId]; } }); return o; }
+// căn gọi mà chưa nghe máy: lần ghi mới nhất vẫn là "Chưa nghe máy" (tính cả tháng trước), kèm số lần gọi liên tiếp
+function chuaNghe() { var o = {}; D.can.forEach(function (r) { if (!r.canId || r.kq === 'Thêm mới' || /^(LỖI|Đã lấy lại)/.test(r.app)) return; if (r.kq === 'Chưa nghe máy') o[r.canId] = { ngay: r.ngay, luc: r.luc, lan: (o[r.canId] ? o[r.canId].lan : 0) + 1 }; else delete o[r.canId]; }); return o; }
 function veQuy() {
-  var g = daGoi(), k = gon(TU), n = QUY.filter(function (x) { return !g[x.id]; }).length, h = '';
-  $('loc').innerHTML = [['chua', 'Chưa gọi (' + n + ')'], ['da', 'Đã gọi (' + (QUY.length - n) + ')'], ['het', 'Tất cả']].map(function (x) { return '<button data-l="' + x[0] + '" class="' + (LOC === x[0] ? 'x' : '') + '">' + x[1] + '</button>'; }).join('');
+  var g = daGoi(), nm = chuaNghe(), k = gon(TU), h = '', dem = { chua: 0, nghe: 0, da: 0 }, lai = 0;
+  function loai(x) { return nm[x.id] ? 'nghe' : g[x.id] ? 'da' : 'chua'; }
+  QUY.forEach(function (x) { dem[loai(x)]++; if (nm[x.id] && nm[x.id].ngay < D.homNay) lai++; });
+  if (!LOC) LOC = lai ? 'nghe' : 'chua'; // còn căn hôm trước chưa nghe máy thì mở sẵn mục đó để gọi lại
+  $('loc').innerHTML = [['chua', 'Chưa gọi<br>' + dem.chua], ['nghe', 'Chưa nghe máy<br>' + dem.nghe], ['da', 'Đã gọi<br>' + dem.da], ['het', 'Tất cả<br>' + QUY.length]].map(function (x) { return '<button data-l="' + x[0] + '" class="' + (LOC === x[0] ? 'x' : '') + '">' + x[1] + '</button>'; }).join('');
   $('loc').querySelectorAll('button').forEach(function (b) { b.onclick = function () { LOC = b.dataset.l; SL = 20; C = { kq: '', doi: '' }; veQuy(); }; });
   // đang gõ tìm thì tìm trong tất cả căn
-  var ds = QUY.filter(function (x) { return k ? (gon(x.ma) + '|' + gon(x.id) + '|' + gon(x.sdt)).indexOf(k) >= 0 : LOC === 'het' || (LOC === 'da') === !!g[x.id]; });
+  var ds = QUY.filter(function (x) { return k ? (gon(x.ma) + '|' + gon(x.id) + '|' + gon(x.sdt)).indexOf(k) >= 0 : LOC === 'het' || LOC === loai(x); });
+  var nhom = '', theoNgay = !k && LOC === 'nghe';
+  if (theoNgay) ds.sort(function (a, b) { var p = nm[a.id].ngay, q = nm[b.id].ngay; return p < q ? -1 : p > q ? 1 : 0; });
   ds.slice(0, SL).forEach(function (x) {
     var r = g[x.id], so1 = (String(x.sdt).match(/\d[\d .]{7,}\d/) || [''])[0].replace(/\D/g, '');
-    h += '<div class="can' + (C.id === x.id ? ' mo1' : '') + '"><div class="hd"><div class="g"><b>' + esc(x.ma) + '</b> <span class="mo">' + esc(x.id) + '</span><br>' + esc(x.dong) + ' · ' + tenN(x.noi) + ' · ' + esc(x.vao) + '<br><b class="gia">' + tr(x.gia) + '</b> · ' + esc(x.tien) + (r ? '<br><span class="mo">' + dm(r.ngay) + ': ' + esc(r.kq) + (r.doi ? ', ' + esc(r.doi) : '') + '</span>' : '') + '</div><a class="goi" ' + (so1 ? 'href="tel:' + so1 + '"' : '') + '>📞 ' + esc(x.sdt || 'chưa có số') + '<small>' + esc(x.chu) + '</small></a></div>'
-      + (r && r.kh ? '<div class="mo">🔒 Đã quá 24 giờ. Cần sửa thì nhắn chị Hải để chị sửa trên app quỹ thuê.</div>' : C.id === x.id ? '<div id="kq"></div>' : '<div class="chon"><button data-id="' + esc(x.id) + '" data-kq="con">Còn</button><button data-id="' + esc(x.id) + '" data-kq="thue">Không còn</button></div>') + '</div>';
+    var y = nm[x.id], tn = theoNgay ? (y.ngay < D.homNay ? '🔁 Cần gọi lại' : '🕐 Vừa gọi hôm nay, mai gọi lại') : '';
+    if (tn !== nhom) { nhom = tn; h += '<div class="nho">' + tn + '</div>'; }
+    h += '<div class="can' + (C.id === x.id ? ' mo1' : '') + '"><div class="d1"><b>' + esc(x.ma) + '</b> · <b class="gia">' + tr(x.gia) + '</b> · ' + esc(x.dong) + ' · ' + tenN(x.noi) + '</div><div class="d2"><b>' + esc(x.sdt || 'chưa có số') + '</b> ' + esc(x.chu) + ' · ' + esc(x.tien) + ' · ' + esc(x.vao) + ' · ' + esc(x.id) + '</div>'
+      + (y ? '<div class="d2">📵 Chưa nghe máy ' + y.lan + ' lần, gần nhất ' + dm(y.ngay) + '</div>' : r ? '<div class="d2">✔️ ' + dm(r.ngay) + ': ' + esc(r.kq) + (r.doi ? ', ' + esc(r.doi) : '') + '</div>' : '')
+      + (r && r.kh && !y ? '<div class="d2">🔒 Đã quá 24 giờ. Cần sửa thì nhắn chị Hải để chị sửa trên app quỹ thuê.</div>' : C.id === x.id ? '<div id="kq"></div>' : '<div class="n4"><a class="g1" ' + (so1 ? 'href="tel:' + so1 + '"' : '') + '>📞 Gọi</a><button data-id="' + esc(x.id) + '" data-kq="con">Còn</button><button data-id="' + esc(x.id) + '" data-kq="thue">Không còn</button><button class="g4" data-id="' + esc(x.id) + '" data-kq="khong">Chưa nghe</button></div>') + '</div>';
   });
   if (ds.length > SL) h += '<div class="hang"><button class="nut" id="them">Xem thêm ' + (ds.length - SL) + ' căn</button></div>';
-  if (!ds.length) h = '<div class="nhac">Không thấy căn nào. Nếu là căn mới thì thêm ở mục Thêm căn mới.</div>';
+  if (!ds.length) h = !k && LOC === 'nghe' ? '<div class="mo" style="padding:8px 0">Chưa có căn nào chưa nghe máy.</div>' : '<div class="nhac">Không thấy căn nào. Nếu là căn mới thì thêm ở mục Thêm căn mới.</div>';
   $('quy').innerHTML = h;
-  $('quy').querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { C = { id: b.dataset.id, kq: b.dataset.kq, doi: '' }; veQuy(); }; });
+  $('quy').querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () {
+    var i = b.dataset.id;
+    if (b.dataset.kq === 'khong') { if (BAN) return tb('Đang lưu, đợi chút nhé'); var x = QUY.filter(function (q) { return q.id === i; })[0]; b.textContent = 'Đang lưu…'; return gui({ luong: 'can', id: i, ma: x.ma, kq: 'khong' }, x.ma + ': đã lưu vào mục Chưa nghe máy'); }
+    C = { id: i, kq: b.dataset.kq, doi: '' }; veQuy(); }; });
   if ($('them')) $('them').onclick = function () { SL += 30; veQuy(); };
   if ($('kq')) veKq();
 }
@@ -268,10 +292,11 @@ function luuCan() {
   gui(o, 'Đã lưu ' + ten);
 }
 function veDsCan() {
-  var c = D.can.filter(function (r) { return r.ngay.slice(0, 7) === T; }).reverse(), n = c.filter(function (r) { return r.kq === 'Đã cho thuê'; }).length, m = c.filter(function (r) { return r.kq === 'Thêm mới'; }).length;
-  $('dscan').innerHTML = '<section class="o"><h2>🏠 Căn đã gọi trong tháng</h2>' + (c.length ? '<div class="mo">' + (c.length - n - m) + ' còn, ' + n + ' đã cho thuê, ' + m + ' thêm mới</div>' + c.map(function (r) {
+  var cu = $('dscan').querySelector('details'), moDs = cu && cu.open;
+  var c = D.can.filter(function (r) { return r.ngay.slice(0, 7) === T; }).reverse(), n = c.filter(function (r) { return r.kq === 'Đã cho thuê'; }).length, m = c.filter(function (r) { return r.kq === 'Thêm mới'; }).length, kn = c.filter(function (r) { return r.kq === 'Chưa nghe máy'; }).length;
+  $('dscan').innerHTML = '<section class="o"><details' + (moDs ? ' open' : '') + '><summary>🏠 Nhật ký gọi trong tháng (' + c.length + ')</summary>' + (c.length ? '<div class="mo">' + (c.length - n - m - kn) + ' còn, ' + n + ' đã cho thuê, ' + kn + ' chưa nghe máy, ' + m + ' thêm mới</div>' + c.map(function (r) {
     return '<div class="ca"><span class="n">' + dm(r.ngay) + '</span><span class="g"><b>' + esc(r.ma) + '</b>' + (r.canId ? ' (' + esc(r.canId) + ')' : '') + (r.doi ? '<small>' + esc(r.doi) + '</small>' : '') + '<small class="mo">' + esc(r.app) + '</small>' + (r.lay ? '<button class="bg" data-lay="' + esc(r.id) + '" data-ten="' + esc(r.ma) + '">Bấm nhầm, lấy lại căn</button>' : '') + '</span><span class="p">' + esc(r.kq) + '</span></div>';
-  }).join('') : '<div class="mo">Chưa ghi căn nào.</div>') + '</section>';
+  }).join('') : '<div class="mo">Chưa ghi căn nào.</div>') + '</details></section>';
   $('dscan').querySelectorAll('[data-lay]').forEach(function (b) { b.onclick = function () { if (confirm('Lấy lại căn ' + b.dataset.ten + ' vào app quỹ thuê?')) gui({ luong: 'lay', id: b.dataset.lay, doi: 1 }, 'Đã lấy lại ' + b.dataset.ten); }; });
 }
 tai();
