@@ -47,7 +47,7 @@ label{font-size:13px;margin:6px 0 2px}.o input,.o select,.o textarea{padding:7px
 <header><div><b>App lương nhân viên</b><small id="sub">Đang tải…</small></div><button class="nut" onclick="tai()" aria-label="Tải lại">🔄</button></header>
 <main><div id="thang"></div><div id="form"></div><div id="chu"></div><div id="can"></div><div id="them1"></div><div id="tong"></div><div id="ds"></div><div id="dscan"></div></main>
 <div id="tb" role="status"></div>
-<script src="tach.js?v=1"></script>
+<script src="tach.js?v=2"></script>
 <script>
 var APP = 'https://script.google.com/macros/s/AKfycbxt1WhaseLjbn_haMLWLnjXyiMyDTOaBvquIXj1Uzygp9JAaGtjR46YzKkWZLYpb5qu/exec';
 var K = '', D = null, T = '', SUA = null, BAN = false, ZL = '', C = { kq: '', doi: '' };
@@ -252,17 +252,28 @@ function moThem(x) { // mở ô Thêm căn mới, điền sẵn tin gốc + mã 
 function oN(id, ten, ph1, im) { return '<div><label for="' + id + '">' + ten + '</label><input id="' + id + '" autocomplete="off" placeholder="' + (ph1 || '') + '"' + (im ? ' inputmode="' + im + '"' : '') + '></div>'; }
 function oC(id, ten, ds, v) { return '<div><label for="' + id + '">' + ten + '</label><select id="' + id + '">' + ds.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>'; }
 function veThem() {
-  $('them1').innerHTML = '<section class="o"><details id="mt"><summary>🏠 Thêm căn mới</summary><label for="dan">Dán tin của chủ nhà, app tự điền các ô bên dưới</label><textarea id="dan" rows="4" placeholder="Ví dụ: S105.2618 Thuỷ 0912345678 / 1n+1 9tr full đồ / 43m2 / 3 cọc 1"></textarea><button class="nut" id="tachb" style="width:100%;margin-top:7px">Tách tin, điền vào ô</button><div id="ttt"></div>'
+  $('them1').innerHTML = '<section class="o"><details id="mt"><summary>🏠 Thêm căn mới</summary><label for="dan">Dán note vào đây, app tự tách và tự điền các ô bên dưới</label><textarea id="dan" rows="4" placeholder="Ví dụ: S105.2618 Thuỷ 0912345678 / 1n+1 9tr full đồ / 43m2 / 3 cọc 1"></textarea><button class="nut" id="tachb" style="width:100%;margin-top:7px">Tách lại từ đầu</button><div id="ttt"></div>'
     + '<div class="hai">' + oN('n_ma', 'Mã căn *', 'Sola G2.1508') + oC('n_dong', 'Dòng căn *', [['', 'Chọn']].concat(['Studio', '1N', '1N+1', '2N1', '2N2', '2N+1', '3N', '3N+1', 'Shophouse'].map(function (x) { return [x, x]; })), '')
     + oN('n_gia', 'Giá thuê (triệu) *', '6,5', 'decimal') + oC('n_noi', 'Nội thất *', [['', 'Chọn'], ['FULL', 'Full đồ'], ['ĐCB', 'Đồ cơ bản'], ['NB', 'Nguyên bản']], '')
     + oC('n_tien', 'Tiến độ', [1, 2, 3, 4, 5, 6].map(function (n) { return [n + ' cọc 1', n + ' cọc 1']; }), '3 cọc 1') + oN('n_vao', 'Ngày vào', 'Vào luôn')
     + oN('n_sdt', 'SĐT chủ nhà *', '', 'tel') + oN('n_ten', 'Tên chủ nhà') + oN('n_dt', 'Diện tích (m²)', 'trống = tự tra', 'decimal') + oN('n_khu', 'Phân khu', 'Sola') + oN('n_note', 'Phí sale', '1th') + oN('n_nguon', 'Nguồn') + '</div>'
     + '<label for="n_anh">Ảnh, clip của căn</label><input type="file" id="n_anh" accept="image/*,video/*" multiple><div style="height:11px"></div><button class="nut x" id="n_luu">Lưu căn mới</button></details></section>';
-  $('n_note').value = '1th'; $('tachb').onclick = tachTin; $('n_luu').onclick = function () { themCan(false); };
+  $('n_note').value = '1th'; $('tachb').onclick = function () { boTay(); tachTin(); }; tuTach(); $('n_luu').onclick = function () { themCan(false); };
+}
+// dán note là tự tách, tự điền luôn, không cần bấm nút (chị Hải dặn 29/12). Gõ thêm vào note thì giữ các ô đã sửa tay; dán note khác thì điền lại từ đầu
+function boTay() { $('them1').querySelectorAll('[data-tay]').forEach(function (e) { e.removeAttribute('data-tay'); }); }
+function tuTach() {
+  var cu = '', h;
+  $('them1').querySelectorAll('.hai input, .hai select').forEach(function (e) { e.oninput = e.onchange = function () { e.setAttribute('data-tay', '1'); }; });
+  $('dan').oninput = function () {
+    var m = $('dan').value.trim(), them = cu && m.indexOf(cu) >= 0, n = Math.min(m.length, cu.length), i = 0, j = 0, dan; while (i < n && m[i] === cu[i]) i++; while (j < n - i && m[m.length - 1 - j] === cu[cu.length - 1 - j]) j++; dan = Math.max(m.length, cu.length) - i - j > 5; clearTimeout(h);
+    if (!m) { cu = ''; $('ttt').innerHTML = ''; return; }
+    if (!them && dan) boTay(); cu = m; h = setTimeout(function () { if ($('dan') && $('dan').value.trim()) tachTin(); }, dan ? 30 : 700);
+  };
 }
 function tachTin() {
   var o = tach($('dan').value), thieu = []; if (!$('dan').value.trim()) return tb('Dán tin của chủ nhà trước đã');
-  [['n_ma', o.ma], ['n_khu', o.khu], ['n_dong', o.dong], ['n_noi', o.noi], ['n_gia', o.gia ? String(o.gia).replace('.', ',') : ''], ['n_dt', o.dt], ['n_vao', o.vao], ['n_sdt', o.sdt], ['n_ten', o.ten], ['n_note', o.phi || '1th'], ['n_nguon', o.nguon], ['n_tien', o.tien || '3 cọc 1']].forEach(function (x) { $(x[0]).value = x[1] || ''; });
+  [['n_ma', o.ma], ['n_khu', o.khu], ['n_dong', o.dong], ['n_noi', o.noi], ['n_gia', o.gia ? String(o.gia).replace('.', ',') : ''], ['n_dt', o.dt], ['n_vao', o.vao], ['n_sdt', o.sdt], ['n_ten', o.ten], ['n_note', o.phi || '1th'], ['n_nguon', o.nguon], ['n_tien', o.tien || '3 cọc 1']].forEach(function (x) { if ($(x[0]).hasAttribute('data-tay') || (CSDT && !x[1] && /^n_(ma|ten|sdt|dong)$/.test(x[0]))) return; $(x[0]).value = x[1] || ''; });
   if (!$('n_tien').value) { $('n_tien').value = '3 cọc 1'; thieu.push('tiến độ (' + o.tien + ')'); }
   [['mã căn', 'n_ma'], ['dòng căn', 'n_dong'], ['giá', 'n_gia'], ['nội thất', 'n_noi'], ['số điện thoại', 'n_sdt']].forEach(function (x) { if (!$(x[1]).value) thieu.push(x[0]); });
   $('ttt').innerHTML = '<div class="nhac">' + (thieu.length ? '⚠️ Điền tay thêm: ' + esc(thieu.join(', ')) : '✅ Đã điền xong, xem lại rồi bấm Lưu') + '</div>';
