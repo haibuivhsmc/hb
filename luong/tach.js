@@ -1,4 +1,4 @@
-// Tách note căn → form. Chép từ apps_script\app.html, sửa ở đó rồi chép lại
+// Tách note căn → form. Chép từ apps_script\app.html; 29/12 bản này sửa thêm: mã không dấu chấm, giá đủ số 0, tên nằm cạnh SĐT (app.html chưa có)
 // ===== TÁCH NOTE → form =====
 function bd(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').toLowerCase()}
 function hoa(s){return String(s||'').trim().replace(/\s+/g,' ')}
@@ -19,6 +19,7 @@ function tach(t){t=String(t||'').normalize('NFC');var o={},T=t.replace(/(\d)\/(?
   // mã căn
   var lumi=/\blumi\b(?!e|è)/i.test(all)&&!/lumi[eè]r/i.test(all);
   m=String(o.maR||tx).match(/([A-Za-z]{1,3}\d{0,3})\.\s?((?:\d{2}\s)?\d{2}[0-9A-Za-z]{1,4})/);if(!m&&o.maR)m=String(tx).match(/([A-Za-z]{1,3}\d{0,3})\.\s?((?:\d{2}\s)?\d{2}[0-9A-Za-z]{1,4})/);
+  if(!m){m=String(o.maR||tx).match(/(?:^|[\s\/])(S[1-4]\s?0\d|SA\d|GS\d|TC\d|TK\d|[GIAV]\d)\s?(\d{4}[A-Za-z]?|\d{2}[A-Za-z]\d{2}[A-Za-z]?)(?![\dA-Za-z]|[\s.]\d{3})/i);if(m){m[0]=m[0].replace(/^[\s\/]+/,'');m[1]=m[1].replace(/\s/g,'')}} // mã viết không có dấu chấm: GS1 0713, G21508
   if(m){var cm=chuanMa(m[1],m[2],lumi);o.ma=cm[0];o.khu=cm[1];o.maGoc=m[0]}
   // SĐT
   m=String(o.sdt||tx).match(/(?:\+?84|0)(?:[\s.]?\d){9}/);o.sdt=m?m[0].replace(/\D/g,'').replace(/^84/,'0'):(o.sdt||'').replace(/\D/g,'');
@@ -31,7 +32,7 @@ function tach(t){t=String(t||'').normalize('NFC');var o={},T=t.replace(/(\d)\/(?
   m=String(o.dtR||((o.dongR||'')+' / '+tx)).match(/(\d{2,3}(?:[.,]\d{1,2})?)\s*(?:m2|m²|m\b|met)/i);if(m)o.dt=m[1].replace('.',',');
   // giá (nghìn): 8tr → 8.000, 8,5tr / 8tr5 → 8.500, "Giá: 8000"
   var gs=String(o.giaR||tx);m=gs.match(/(\d{1,3}(?:[.,]\d{1,3})?)\s*(?:tr|triệu|trieu|củ|cu)\s*(\d)?(?!\d)/i);
-  if(m){o.gia=parseFloat(m[1].replace(',','.'))+(m[2]?+m[2]/10:0)}else if(o.giaR&&(m=o.giaR.match(/\d[\d.,]*/))){var x=parseFloat(m[0].replace(/[.,](?=\d{3}\b)/g,'').replace(',','.'));o.gia=x>=1000?x/1000:x}
+  if(m){o.gia=parseFloat(m[1].replace(',','.'))+(m[2]?+m[2]/10:0)}else if(o.giaR&&(m=o.giaR.match(/\d[\d.,]*/))){var x=parseFloat(m[0].replace(/[.,](?=\d{3}\b)/g,'').replace(',','.'));o.gia=x>=1e6?x/1e6:x>=1000?x/1000:x}
   // cọc
   var ck=bd(o.tienR||tx);if((m=ck.match(/([1-6])\s*coc\s*([1-3])/)))o.tien=m[1]+' cọc '+m[2];else if((m=ck.match(/coc\s*([1-3])\s*dong\s*([1-6])/)))o.tien=m[2]+' cọc '+m[1];
   // ngày vào
@@ -39,9 +40,9 @@ function tach(t){t=String(t||'').normalize('NFC');var o={},T=t.replace(/(\d)\/(?
   if((m=vs.match(/(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{2,4}))?/))){var d=new Date(),y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):(+m[2]<d.getMonth()?d.getFullYear()+1:d.getFullYear());o.vao=('0'+m[1]).slice(-2)+'/'+('0'+m[2]).slice(-2)+'/'+y}
   else o.vao='Vào luôn';
   // tên chủ: chữ còn lại cạnh mã căn / SĐT; "H" cuối tên = nguồn Hưng
-  if(!o.ten){var sg=tu.filter(function(s){return (o.maGoc&&s.indexOf(o.maGoc)>=0)||/(?:\+?84|0)(?:[\s.]?\d){9}/.test(s)})[0]||'';
+  if(!o.ten)tu.filter(function(s){return (o.maGoc&&s.indexOf(o.maGoc)>=0)||/(?:\+?84|0)(?:[\s.]?\d){9}/.test(s)}).forEach(function(sg){if(o.ten)return;
     var r=sg.replace(o.maGoc||'@@','').replace(/(?:\+?84|0)(?:[\s.]?\d){9}/,'').replace(/^\s*(?:sola|imper(?:ia)?|lumi[eè]re?|lumi|mas(?:teri)?)\s+/i,'').replace(/(?:^|\s)(?:chủ nhà|chủ|cn|sđt|sdt|mã căn|căn|can|mã)(?=\s|:|$)\s*:?/gi,' ').replace(/[,.:]+/g,' ');
-    r=hoa(r).replace(/^(?:anh|chị|chi|cô|a|c|e|em|A|C)\s+(?=\S)/,'');if(!/\d/.test(r)&&r.split(' ').length<=5)o.ten=r}
+    r=hoa(r).replace(/^(?:anh|chị|chi|cô|a|c|e|em|A|C)\s+(?=\S)/,'');if(!/\d/.test(r)&&r.split(' ').length<=5)o.ten=r});
   if(o.ten&&/\sH$/.test(o.ten)){o.ten=o.ten.replace(/\s+H$/,'');if(!o.nguon)o.nguon='H'}
   if(o.nguon&&/^h$/i.test(hoa(o.nguon)))o.nguon='Hưng';
   if(o.phi){var pk=bd(o.phi);o.phi=(m=pk.match(/^(\d+(?:[.,]\d+)?)\s*(?:th|thang)\b/))?m[1]+'th':hoa(o.phi)}
